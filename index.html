@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roblox Shark Script</title>
+  <style>
+    body {
+      font-family: Consolas, monospace;
+      background-color: #1e1e1e;
+      color: #d4d4d4;
+      padding: 20px;
+    }
+    pre {
+      background: #252526;
+      padding: 15px;
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    code {
+      color: #9cdcfe;
+    }
+  </style>
+</head>
+<body>
+  <h1>Roblox Shark Script</h1>
+  <p>Berikut script hiu yang bergerak mengejar target di Roblox Studio:</p>
+  
+  <pre><code>
+local shark = script.Parent
+local rootPart = shark:WaitForChild("HumanoidRootPart")
+local humanoid = shark:WaitForChild("Humanoid")
+
+-- tinggi air atau level Y yang jadi batas pergerakan hiu
+local waterLevel = rootPart.Position.Y  -- simpan posisi awal Y (biar hiu nggak naik)
+local target = nil
+local chasing = false
+
+-- fungsi untuk mengejar target
+local function ChaseTarget()
+	while chasing and target do
+		-- arah ke target
+		local targetPos = target.Position
+
+		-- kunci tinggi Y agar hiu tidak naik
+		local lockedTarget = Vector3.new(
+			targetPos.X,
+			waterLevel,  -- Y tetap di level air
+			targetPos.Z
+		)
+
+		humanoid:MoveTo(lockedTarget)
+		humanoid.MoveToFinished:Wait()
+	end
+end
+
+-- ketika hiu menyentuh sesuatu
+rootPart.Touched:Connect(function(otherPart)
+	local human = otherPart.Parent:FindFirstChild("Humanoid")
+	if human and otherPart.PrimaryPart then
+		target = otherPart.PrimaryPart
+		chasing = true
+		rootPart.Anchored = false
+
+		-- mulai mengejar sekali saja
+		if not chasingStarted then
+			chasingStarted = true
+			task.spawn(ChaseTarget)
+		end
+	end
+end)
+  </code></pre>
+</body>
+</html>
